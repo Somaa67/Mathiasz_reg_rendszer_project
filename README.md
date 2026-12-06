@@ -1,3 +1,30 @@
+﻿# Mathiász – Nyílt nap óralátogatás
+
+A Vue/Tailwind felület látogatói regisztrációt és belépést, órakeresést, jelentkezést, saját órarendet és visszamondást biztosít. Az adminisztrátor órákat hirdethet meg és törölhet. A backend ellenőrzi a jogosultságot, az órakapacitást, valamint a terem- és időpontütközést. A neonlila megjelenés mobilon is használható.
+
+## Indítás a meglévő függőségekkel
+
+1. Indíts MySQL-t, és hozz létre egy üres adatbázist. A gyökér `.env` fájlban állítsd be a `.env.example` szerinti `DB_*` változókat és egy hosszú, véletlen `JWT_SECRET` értéket.
+2. Új, üres adatbázis esetén futtasd: `npm run db:migrate --workspace=backend`.
+3. Az első admin létrehozásához állítsd be az `ADMIN_EMAIL` és `ADMIN_PASSWORD` környezeti változókat, majd futtasd: `npm run db:seed --workspace=backend`. A seed létrehozza a Diák (látogató) és Admin szerepköröket, valamint az A1, C1, D2 és Gyakorló Terem termeket. Meglévő felhasználó jelszavát és szerepkörét nem írja felül. A seed után eltávolítható az admin jelszava a környezetből.
+4. Külön terminálokban: `npm run dev:backend` és `npm run dev:frontend`.
+5. Adminnal belépve az „Új óra” felületen hirdess meg jövőbeli órákat; új regisztrációval látogatóként lehet jelentkezni.
+
+**Meglévő adatbázis:** a korábbi migráció csak egy egyszerű users táblát tartalmazott, miközben a régi séma már több táblát definiált. A generált új migráció üres, migrációkkal kezelt adatbázishoz készült. Meglévő, kézzel vagy `db:push` paranccsal kialakított adatbázisra ne alkalmazd vakon: előbb biztonsági mentés és sémaegyeztetés szükséges. A régi órák új `capacity` mezőjét a terem kapacitásával kell feltölteni; meglévő felhasználókhoz érvényes szerepkör és jelszóhash szükséges.
+
+## Működés és ellenőrzés
+
+- A token memóriában marad; oldalfrissítés után újra be kell jelentkezni.
+- Az `/api/auth/*` végpontok szolgálják ki a bejelentkezést és látogatói műveleteket; az `/api/admin/*` végpontok az adatbázisban is ellenőrzik az admin szerepkört. A régi, nyilvános users CRUD nincs bekötve.
+- Az óra saját kapacitása legfeljebb a terem férőhelye lehet. A jelentkezés és visszamondás tranzakcióban, sorzárolással frissíti a létszámot.
+- Az admin létrehozás a terem sorát zárolja, majd a `meglévő kezdés < új befejezés ÉS meglévő befejezés > új kezdés` feltétellel vizsgálja az ütközést. Egymást közvetlenül követő órák megengedettek.
+- Óratörléskor az adatbázis idegenkulcs-kapcsolata törli a jelentkezéseket is.
+- Időpontokat a böngésző helyi időben kér be és jelenít meg; az API ISO-időpontokat kap. Az API-szerver időzónája legyen állandó.
+- `npm test --workspace=backend`: HTTP API-tesztek helyettesített adatbázissal. Ezek nem helyettesítik a valódi MySQL tranzakciós, párhuzamossági és kaszkád törlési teszteket.
+- `npm run build`: frontend buildellenőrzés.
+- Éles frontend hosting esetén az `/api` útvonalat az Express szerverre kell továbbítani; fejlesztésben ezt a Vite proxy végzi.
+
+---
 # Full-Stack Starter Template: Vue 3 + Tailwind CSS + Express + Drizzle ORM + MySQL
 
 [![Node.js Version](https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen.svg)](https://nodejs.org/)
@@ -554,4 +581,5 @@ For local development outside Docker, run each service in its own terminal tab f
 ## 📄 License
 
 This template is open-source and released under the [ISC License](LICENSE). Customize and adapt it freely for your personal and commercial projects!
+
 

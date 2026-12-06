@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import AuthForm from './components/AuthForm.vue';
 import Dashboard from './components/Dashboard.vue';
-import { session, signOut } from './api.js';
+import { session, signOut } from './api';
 
 
 const activeView = ref('login');

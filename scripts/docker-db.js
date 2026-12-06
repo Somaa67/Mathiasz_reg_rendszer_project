@@ -2,6 +2,7 @@ const { spawnSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 
+// Load .env configuration
 const envPath = path.resolve(__dirname, "../.env");
 if (fs.existsSync(envPath)) {
   const content = fs.readFileSync(envPath, "utf-8");
@@ -26,6 +27,7 @@ const dockerCmd = isWin ? "docker.exe" : "docker";
 
 console.log(`[Docker DB] Target project: "${projectName}" | Action: "${action}"`);
 
+// Check if the backend container is currently running
 const checkRunning = spawnSync(
   dockerCmd,
   ["compose", "ps", "--status", "running", "-q", "backend"],
@@ -40,7 +42,6 @@ const isBackendRunning = Boolean(
 );
 
 let result;
-
 if (action === "sh") {
   if (isBackendRunning) {
     result = spawnSync(dockerCmd, ["compose", "exec", "backend", "sh"], {
@@ -57,10 +58,8 @@ if (action === "sh") {
       }
     );
   }
-} 
-  else {
+} else {
   const npmScript = `db:${action}`;
-
   if (isBackendRunning) {
     console.log(`[Docker DB] Executing inside running "${projectName}-backend" container...`);
     result = spawnSync(
@@ -71,9 +70,7 @@ if (action === "sh") {
         env: process.env,
       }
     );
-  }
-
-  else {
+  } else {
     console.log(
       `[Docker DB] Backend container is not running. Starting one-off container on "${projectName}_app-network"...`
     );

@@ -1,4 +1,4 @@
-const path = require("path");
+﻿const path = require("path");
 const dotenv = require("dotenv");
 const { defineConfig } = require("drizzle-kit");
 
@@ -12,8 +12,8 @@ const defaultHost =
 const dbHost = process.env.DB_HOST || defaultHost;
 const dbPort = process.env.DB_PORT || 3306;
 const dbUser = process.env.DB_USER || "root";
-const dbPass = process.env.DB_PASSWORD || "password";
-const dbName = process.env.DB_NAME || "express_drizzle_db";
+const dbPass = process.env.DB_PASSWORD || "";
+const dbName = process.env.DB_NAME || "Nyiltnap";
 
 const dbUrl =
   process.env.DATABASE_URL ||
@@ -27,3 +27,4 @@ module.exports = defineConfig({
     url: dbUrl,
   },
 });
+

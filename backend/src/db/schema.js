@@ -1,4 +1,4 @@
-const {
+﻿const {
   mysqlTable,
   int,
   varchar,
